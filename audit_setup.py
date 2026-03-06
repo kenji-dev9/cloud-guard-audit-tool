@@ -1,25 +1,36 @@
 import sqlite3
 
 
-def init_audit_db():
+def upgrade_audit_db():
     conn = sqlite3.connect('cloud_inventory.db')
     cursor = conn.cursor()
 
-    # Tabla de activos de infraestructura
+    # Tabla de activos (ya la tenías, pero asegúrate de que esté)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS assets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            resource_type TEXT NOT NULL, -- Ej: S3, EC2, IAM
+            resource_type TEXT NOT NULL,
             resource_name TEXT NOT NULL,
-            public_access BOOLEAN,      -- Seguridad: ¿Es público?
-            mfa_enabled BOOLEAN         -- Seguridad: ¿Tiene MFA?
+            public_access BOOLEAN,
+            mfa_enabled BOOLEAN,
+            encryption_enabled BOOLEAN -- Nueva columna para mayor complejidad
+        )
+    ''')
+
+    # NUEVA TABLA: Historial de resultados
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS scan_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            total_vulnerabilidades INTEGER,
+            nivel_riesgo_promedio TEXT
         )
     ''')
 
     conn.commit()
     conn.close()
-    print("✅ Base de datos de auditoría inicializada.")
+    print("🚀 Base de datos evolucionada con tablas de historial.")
 
 
 if __name__ == "__main__":
-    init_audit_db()
+    upgrade_audit_db()
